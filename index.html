@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI呷啥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --muted: #5f5f5f;
+      --line: #dedede;
+      --soft: #f4f4f4;
+      --page-width: 862px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #fff;
+      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+    }
+
+    button, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .language-switch {
+      display: flex;
+      height: 38px;
+      overflow: hidden;
+      border: 1px solid #cfcfcf;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .language-option {
+      min-width: 48px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .language-option.active {
+      margin: 4px;
+      min-width: 43px;
+      padding: 0 10px;
+      border-radius: 5px;
+      color: #fff;
+      background: #202020;
+    }
+
+    .microsoft-login {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      height: 42px;
+      padding: 0 18px;
+      border: 1px solid #cfcfcf;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .microsoft-mark {
+      display: grid;
+      grid-template-columns: repeat(2, 9px);
+      grid-template-rows: repeat(2, 9px);
+      gap: 2px;
+      flex: 0 0 auto;
+    }
+
+    .microsoft-mark span:nth-child(1) { background: #f35325; }
+    .microsoft-mark span:nth-child(2) { background: #81bc06; }
+    .microsoft-mark span:nth-child(3) { background: #05a6f0; }
+    .microsoft-mark span:nth-child(4) { background: #ffba08; }
+
+    main {
+      width: min(var(--page-width), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 158px 0 56px;
+    }
+
+    .identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .logo {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      overflow: hidden;
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      background: #fff;
+      object-fit: cover;
+    }
+
+    h1 {
+      margin: -2px 0 8px;
+      font-family: Georgia, "Microsoft JhengHei", serif;
+      font-size: 34px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 68px;
+      margin-top: 48px;
+      padding: 0 24px;
+      border: 1px solid #d9d9d9;
+      border-radius: 34px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .search-box:focus-within {
+      border-color: #a8a8a8;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.035);
+    }
+
+    textarea {
+      display: block;
+      flex: 1;
+      width: 100%;
+      height: 27px;
+      padding: 0;
+      resize: none;
+      overflow: hidden;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    textarea::placeholder { color: #6d6d6d; opacity: 1; }
+
+    .search-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .content { width: 744px; max-width: 100%; margin: 46px auto 0; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .card {
+      position: relative;
+      display: block;
+      height: 210px;
+      overflow: hidden;
+      border: 1px solid #dbdbdb;
+      border-radius: 20px;
+      background: #fff;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .card:hover,
+    .card:focus-visible,
+    .card.expanded {
+      outline: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .card-title {
+      position: relative;
+      z-index: 2;
+      height: 84px;
+      padding: 30px 22px 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .card-art {
+      position: absolute;
+      inset: 83px 0 0;
+      display: grid;
+      place-items: center;
+      transition: opacity 150ms ease;
+    }
+
+    .nearest .card-art { background: linear-gradient(120deg, #d8f3ee, #e4ebf8 58%, #e9f3ea); }
+    .forgotten .card-art { background: linear-gradient(120deg, #fff0d9, #f9e9e6 58%, #f2e7f6); }
+    .random .card-art { background: linear-gradient(120deg, #dceffc, #e9e8fa 62%, #f4eafa); }
+
+    .art-tile {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 126px;
+      height: 112px;
+      margin-top: 14px;
+      border-radius: 20px 20px 0 0;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .map-pin {
+      position: relative;
+      width: 52px;
+      height: 66px;
+      border-radius: 50% 50% 50% 8px;
+      background: #58a8e8;
+      transform: rotate(-45deg);
+      box-shadow: 7px 7px 0 rgba(72, 126, 177, 0.14);
+    }
+    .map-pin::after {
+      content: "";
+      position: absolute;
+      inset: 15px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .clock-icon {
+      position: relative;
+      width: 65px;
+      height: 65px;
+      border: 7px solid #efa565;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .clock-icon::before,
+    .clock-icon::after {
+      content: "";
+      position: absolute;
+      left: 27px;
+      bottom: 27px;
+      width: 5px;
+      border-radius: 3px;
+      transform-origin: bottom center;
+      background: #795f78;
+    }
+    .clock-icon::before { height: 19px; }
+    .clock-icon::after { height: 17px; transform: rotate(120deg); }
+
+    .dice-icon {
+      display: grid;
+      grid-template-columns: repeat(2, 11px);
+      grid-template-rows: repeat(2, 11px);
+      place-content: space-between;
+      width: 64px;
+      height: 64px;
+      padding: 13px;
+      border: 6px solid #6099d5;
+      border-radius: 14px;
+      background: #fff;
+      transform: rotate(8deg);
+      box-shadow: 6px 7px 0 rgba(80, 108, 150, 0.12);
+    }
+    .dice-icon span { border-radius: 50%; background: #72c59b; }
+
+    .description {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      padding: 36px 32px;
+      opacity: 0;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+
+    .card:hover .description,
+    .card:focus-visible .description,
+    .card.expanded .description { opacity: 1; }
+
+    .card:hover .card-art,
+    .card:focus-visible .card-art,
+    .card.expanded .card-art { opacity: 0; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 20;
+      padding: 10px 16px;
+      border-radius: 7px;
+      color: #fff;
+      background: #222;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding-inline: 12px; }
+      .top-actions { gap: 8px; }
+      .language-switch { height: 36px; }
+      .language-option { min-width: 39px; padding-inline: 10px; }
+      .language-option.active { min-width: 36px; }
+      .microsoft-login { height: 38px; padding-inline: 12px; font-size: 14px; }
+      main { padding-top: 112px; }
+      .search-box { margin-top: 36px; }
+      .content { margin-top: 34px; }
+      .cards { grid-template-columns: 1fr; }
+      .card { height: 188px; }
+      .card-art { inset-block-start: 72px; }
+      .card-title { height: 72px; padding-top: 24px; }
+    }
+
+    @media (max-width: 420px) {
+      main { width: calc(100% - 24px); }
+      h1 { font-size: 29px; }
+      .identity { gap: 12px; }
+      .logo { flex-basis: 38px; width: 38px; height: 38px; }
+      .search-box { min-height: 62px; padding-inline: 18px; }
+      .microsoft-login { gap: 8px; padding-inline: 9px; }
+      .microsoft-login-label { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span></span>
+    <div class="top-actions">
+      <div class="language-switch" aria-label="語言選擇">
+        <button class="language-option active" type="button" aria-pressed="true">中</button>
+        <button class="language-option" type="button" aria-pressed="false">EN</button>
+      </div>
+      <button class="microsoft-login" type="button">
+        <span class="microsoft-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="microsoft-login-label">使用 Microsoft 登入</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="identity" aria-labelledby="page-title">
+      <img class="logo" src="assets/images/logo.png" alt="AI呷啥標誌">
+      <div>
+        <h1 id="page-title">AI呷啥</h1>
+      </div>
+    </section>
+
+    <form class="search-box" id="research-form">
+      <textarea id="research-query" rows="1" aria-label="想吃的餐點" placeholder="您今天想要吃什麼?"></textarea>
+      <div class="search-tools">
+        <button class="icon-button" type="submit" aria-label="開始語音輸入" title="送出研究主題">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M9 21h6"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <section class="content" aria-label="研究範本">
+      <div class="cards" id="cards">
+        <a class="card nearest" href="talk-1.html" aria-label="距離最近">
+          <div class="card-title">距離最近</div>
+          <div class="card-art"><div class="art-tile"><div class="map-pin"></div></div></div>
+          <div class="description">依照目前所在位置，快速找<br>出距離最近、最方便前往的<br>餐廳與美食。</div>
+        </a>
+
+        <a class="card forgotten" href="talk-2.html" aria-label="很久沒吃">
+          <div class="card-title">很久沒吃</div>
+          <div class="card-art"><div class="art-tile"><div class="clock-icon"></div></div></div>
+          <div class="description">從用餐紀錄中找出許久沒有<br>品嚐的料理，重新回味熟悉<br>又想念的味道。</div>
+        </a>
+
+        <a class="card random" href="talk-3.html" aria-label="隨機挑選">
+          <div class="card-title">隨機挑選</div>
+          <div class="card-art"><div class="art-tile"><div class="dice-icon"><span></span><span></span><span></span><span></span></div></div></div>
+          <div class="description">交給隨機選擇替你決定，從<br>附近餐廳中抽出今天意想不<br>到的美味選項。</div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    const query = document.getElementById('research-query');
+    const toast = document.getElementById('toast');
+
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 1800);
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('expanded');
+        cards.forEach((other) => other !== card && other.classList.remove('expanded'));
+      });
+    });
+
+    document.querySelectorAll('.language-option').forEach((option) => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.language-option').forEach((item) => {
+          const isActive = item === option;
+          item.classList.toggle('active', isActive);
+          item.setAttribute('aria-pressed', String(isActive));
+        });
+      });
+    });
+
+    document.getElementById('research-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      showToast(query.value.trim() ? `開始研究：${query.value.trim()}` : '請先輸入研究主題');
+    });
+  </script>
+</body>
+</html>

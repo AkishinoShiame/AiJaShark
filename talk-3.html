@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隨機挑選｜AI呷啥</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/talk-common.css">
+</head>
+<body data-reply="收到，我可以依照你的新條件，再從永吉路 30 巷的候選餐廳重新抽選。">
+  <header class="topbar">
+    <a class="back-link" href="index.html" aria-label="返回 AI呷啥首頁"><span aria-hidden="true">←</span><span class="back-label">返回</span></a>
+    <div class="brand"><img src="assets/images/logo.png" alt=""><span>AI呷啥</span></div>
+    <div class="status"><span class="status-dot"></span><span class="status-label">AI 線上</span></div>
+  </header>
+
+  <main>
+    <header class="conversation-heading">
+      <p class="eyebrow">隨機挑選</p>
+      <h1>讓 AI 幫你抽出今天這一餐</h1>
+      <p>抽選範圍：台北市信義區永吉路 30 巷</p>
+    </header>
+
+    <section class="messages" aria-label="AI 餐廳隨機挑選對話">
+      <article class="message user">
+        <div class="avatar" aria-hidden="true">你</div>
+        <div class="message-body"><span class="speaker">你</span><div class="bubble"><p>我不想再選了，直接從永吉路 30 巷隨機幫我挑一間餐廳吧。</p></div></div>
+      </article>
+
+      <article class="message ai">
+        <div class="avatar"><img src="assets/images/logo.png" alt="AI呷啥"></div>
+        <div class="message-body"><span class="speaker">AI呷啥</span><div class="bubble">
+          <p>沒問題。我先建立今天的抽選池，每間餐廳都有相同機率：</p>
+          <div class="restaurant-list">
+            <div class="restaurant"><div class="restaurant-head"><strong>烤師父烤肉飯</strong><span class="walk-time">台式便當</span></div><small>炭香烤肉飯與排骨飯｜永吉路 30 巷</small></div>
+            <div class="restaurant"><div class="restaurant-head"><strong>春源祥美食店 30巷咖哩飯</strong><span class="walk-time">咖哩飯</span></div><small>台式咖哩與家常飯食｜永吉路 30 巷</small></div>
+            <div class="restaurant"><div class="restaurant-head"><strong>Lazy Pasta 慵懶義式廚房</strong><span class="walk-time">義式料理</span></div><small>義大利麵與燉飯｜永吉路 30 巷周邊</small></div>
+            <div class="restaurant"><div class="restaurant-head"><strong>周家豆腐捲</strong><span class="walk-time">北方麵點</span></div><small>豆腐捲與麵點小吃｜永吉路 30 巷</small></div>
+          </div>
+          <p>第一次抽選結果是：<strong>春源祥美食店 30巷咖哩飯</strong>。</p>
+        </div></div>
+      </article>
+
+      <article class="message user">
+        <div class="avatar" aria-hidden="true">你</div>
+        <div class="message-body"><span class="speaker">你</span><div class="bubble"><p>今天不太想吃咖哩，可以排除這間再抽一次嗎？</p></div></div>
+      </article>
+
+      <article class="message ai">
+        <div class="avatar"><img src="assets/images/logo.png" alt="AI呷啥"></div>
+        <div class="message-body"><span class="speaker">AI呷啥</span><div class="bubble"><p>已排除春源祥咖哩飯，重新抽選中……這次抽到 <strong>Lazy Pasta 慵懶義式廚房</strong>！餐點選擇多，可以從義大利麵、燉飯與炸物中挑選。</p></div></div>
+      </article>
+
+      <article class="message user">
+        <div class="avatar" aria-hidden="true">你</div>
+        <div class="message-body"><span class="speaker">你</span><div class="bubble"><p>就這間，不重抽了。告訴我怎麼安排比較好。</p></div></div>
+      </article>
+
+      <article class="message ai">
+        <div class="avatar"><img src="assets/images/logo.png" alt="AI呷啥"></div>
+        <div class="message-body"><span class="speaker">AI呷啥</span><div class="bubble"><p>決定完成：<strong>Lazy Pasta 慵懶義式廚房</strong>。店家位於永吉路 30 巷周邊，尖峰時間建議先確認候位；一人可選義大利麵，兩人以上則適合再加一份炸物分享。</p></div></div>
+      </article>
+    </section>
+    <p class="notice">抽選結果與步行時間為介面示範資料，實際營業及候位狀況請以店家公告為準。</p>
+  </main>
+
+  <form class="composer" id="composer"><input id="message-input" type="text" placeholder="新增條件或要求重新抽選..." aria-label="輸入訊息"><button class="send-button" type="submit" aria-label="送出訊息">➤</button></form>
+  <script src="assets/js/talk-common.js"></script>
+</body>
+</html>
